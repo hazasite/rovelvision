@@ -6,10 +6,42 @@
     { size: '6x8',   large: false, tag: 'Desk & Gift',  img: 'images/image_3.png', desc: 'Compact tabletop or bedside print in Frameless or Framed.' },
     { size: '8x10',  large: false, tag: 'Portrait',     img: 'images/image_2.png', desc: 'Classic vertical portrait for shelves and walls.' },
     { size: '8x12',  large: false, tag: 'Popular',      img: 'images/image_5.png', desc: 'Balanced 2:3 ratio for couple & event photos.' },
-    { size: '10x15', large: false, tag: 'Best Seller',  img: 'images/image_1.png', desc: 'Our most-ordered wall statement size.' },
+    { size: '10x15', large: true,  tag: 'Best Seller',  img: 'images/image_1.png', desc: 'Our most-ordered wall statement size.' },
     { size: '12x18', large: true,  tag: 'Wall Art',     img: 'images/image_4.png', desc: 'Large living room focal print or multi-collage.' },
     { size: '16x24', large: true,  tag: 'Gallery',      img: 'images/image_1.png', desc: 'Studio-scale wedding & family wall centerpiece.' },
     { size: '20x30', large: true,  tag: 'Grand',        img: 'images/image_4.png', desc: 'Oversized panoramic exhibition photo frame.' }
+  ];
+
+  var DEFAULT_IMAGES = {
+    hero: 'images/image_1.png',
+    style_frameless: 'images/image_1.png',
+    style_framed: 'images/image_2.png',
+    design_minimal: 'images/image_3.png',
+    design_collage: 'images/image_4.png',
+    design_memory: 'images/image_5.png',
+    size_6x8: 'images/image_3.png',
+    size_8x10: 'images/image_2.png',
+    size_8x12: 'images/image_5.png',
+    size_10x15: 'images/image_1.png',
+    size_12x18: 'images/image_4.png',
+    size_16x24: 'images/image_1.png',
+    size_20x30: 'images/image_4.png'
+  };
+
+  var IMAGE_META = [
+    { key: 'hero',            label: 'Home Hero Banner',              group: 'Home Page' },
+    { key: 'size_6x8',        label: 'Size Card — 6x8"',              group: 'Frame Sizes' },
+    { key: 'size_8x10',       label: 'Size Card — 8x10"',             group: 'Frame Sizes' },
+    { key: 'size_8x12',       label: 'Size Card — 8x12"',             group: 'Frame Sizes' },
+    { key: 'size_10x15',      label: 'Size Card — 10x15"',            group: 'Frame Sizes' },
+    { key: 'size_12x18',      label: 'Size Card — 12x18"',            group: 'Frame Sizes' },
+    { key: 'size_16x24',      label: 'Size Card — 16x24"',            group: 'Frame Sizes' },
+    { key: 'size_20x30',      label: 'Size Card — 20x30"',            group: 'Frame Sizes' },
+    { key: 'style_frameless', label: 'Style — Frameless Glass-Look',  group: 'Product Page' },
+    { key: 'style_framed',    label: 'Style — Classic Framed',        group: 'Product Page' },
+    { key: 'design_minimal',  label: 'Design — Minimal Border',       group: 'Product Page' },
+    { key: 'design_collage',  label: 'Design — 4-Photo Collage',      group: 'Product Page' },
+    { key: 'design_memory',   label: 'Design — Memory Glass',         group: 'Product Page' }
   ];
 
   var DEFAULT_PRICES = {
@@ -167,6 +199,58 @@
     return null;
   }
 
+  function loadImages() {
+    var result = Object.assign({}, DEFAULT_IMAGES);
+    try {
+      var saved = JSON.parse(localStorage.getItem('rovel_images') || 'null');
+      if (saved && typeof saved === 'object') {
+        Object.keys(DEFAULT_IMAGES).forEach(function (k) {
+          if (typeof saved[k] === 'string' && saved[k].trim()) {
+            result[k] = saved[k].trim();
+          }
+        });
+      }
+    } catch (e) {}
+    return result;
+  }
+
+  function saveImages(imgObj) {
+    try {
+      localStorage.setItem('rovel_images', JSON.stringify(imgObj));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function compressImageFile(file, maxWidth, quality, callback) {
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var w = img.width;
+        var h = img.height;
+        if (w > maxWidth) {
+          h = Math.round((h * maxWidth) / w);
+          w = maxWidth;
+        }
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        try {
+          callback(canvas.toDataURL('image/jpeg', quality || 0.78));
+        } catch (err) {
+          callback(ev.target.result);
+        }
+      };
+      img.onerror = function () { callback(ev.target.result); };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
   function buildYouTubeEmbedUrl(videoId, autoplay) {
     var params = [
       'enablejsapi=1',
@@ -178,7 +262,10 @@
       'modestbranding=1',
       'rel=0',
       'playsinline=1',
-      'iv_load_policy=3'
+      'iv_load_policy=3',
+      'disablekb=1',
+      'fs=0',
+      'showinfo=0'
     ];
     return 'https://www.youtube.com/embed/' + encodeURIComponent(videoId) + '?' + params.join('&');
   }
@@ -238,6 +325,8 @@
     DEFAULT_DELIVERY: DEFAULT_DELIVERY,
     DEFAULT_REVIEWS: DEFAULT_REVIEWS,
     DEFAULT_VIDEOS: DEFAULT_VIDEOS,
+    DEFAULT_IMAGES: DEFAULT_IMAGES,
+    IMAGE_META: IMAGE_META,
     loadPrices: loadPrices,
     savePrices: savePrices,
     loadDelivery: loadDelivery,
@@ -246,6 +335,9 @@
     saveReviews: saveReviews,
     loadVideos: loadVideos,
     saveVideos: saveVideos,
+    loadImages: loadImages,
+    saveImages: saveImages,
+    compressImageFile: compressImageFile,
     extractYouTubeId: extractYouTubeId,
     buildYouTubeEmbedUrl: buildYouTubeEmbedUrl,
     isLargeSize: isLargeSize,
