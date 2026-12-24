@@ -1,0 +1,152 @@
+/* Shared animations, responsive utilities, and widget polish for Rovel Vision */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+/* Scroll reveal animation */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-delay-1 { transition-delay: 80ms; }
+.reveal-delay-2 { transition-delay: 160ms; }
+.reveal-delay-3 { transition-delay: 240ms; }
+
+/* Smooth hero entrance */
+@keyframes rvFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: rvFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-up-delay {
+  animation: rvFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+
+/* Subtle interactive card lift */
+.card-hover {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.2s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px -12px rgba(4, 6, 10, 0.14);
+}
+
+/* Smooth button micro-interaction */
+.btn-press {
+  transition: transform 0.15s ease, background-color 0.15s ease, opacity 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-press:active {
+  transform: scale(0.98);
+}
+
+/* Image subtle zoom inside card */
+.img-zoom-wrap img {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.img-zoom-wrap:hover img {
+  transform: scale(1.04);
+}
+
+/* Toast slide-in */
+@keyframes rvToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toast-animate:not([hidden]) {
+  animation: rvToastIn 0.28s ease-out both;
+}
+
+/* Mobile menu panel */
+.mobile-nav {
+  transition: max-height 0.28s ease, opacity 0.22s ease;
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+}
+
+.mobile-nav.is-open {
+  max-height: 360px;
+  opacity: 1;
+}
+
+/* YouTube widget container */
+.yt-widget {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #04060A;
+  overflow: hidden;
+}
+
+.yt-widget iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Pulse dot for autoplay badge */
+@keyframes rvPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+.autoplay-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #22C55E;
+  animation: rvPulse 1.8s ease-in-out infinite;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal,
+  .animate-fade-up,
+  .animate-fade-up-delay,
+  .autoplay-dot,
+  .toast-animate {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .card-hover:hover {
+    transform: none;
+  }
+}
